@@ -97,9 +97,9 @@ const META = C.META_MCP;
     for (const o of IA.description().outils) assert.ok(/^eaux_usees_[a-z_]+$/.test(o.name) && o.description && o.inputSchema.type === "object", o.name);
   });
   await test("partie commune : copie identique à la copie maîtresse des outils B27", () => {
-    const m = C.copieMaitresse();
-    if (!m) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
-    assert.ok(fs.readFileSync(m).equals(fs.readFileSync(path.join(__dirname, "..", "src", "pilotage_ia.js"))), "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
+    const ok = C.copieAJour(path.join(__dirname, "..", "src", "pilotage_ia.js"));
+    if (ok === null) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
+    assert.ok(ok, "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
   });
   await test("b27-outil.json à jour (node src/mcp_serveur.js --description > b27-outil.json)", () => {
     const publie = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "b27-outil.json"), "utf8"));
