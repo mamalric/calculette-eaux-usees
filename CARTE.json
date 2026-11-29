@@ -1,0 +1,599 @@
+{
+ "format": "carte-projet 1",
+ "titre": "Calculette Eaux usées et Eaux vannes : le parcours de l'utilisateur",
+ "sous_titre": [
+  "Version 1, validée le 2026-11-29",
+  "D'après la demande de Marius du 2026-11-29 et le NF DTU 60.11 P2 (août 2013). États au 2026-11-29, vérifiés dans l'application qui tourne."
+ ],
+ "titre_pos": [
+  40.0,
+  25.0
+ ],
+ "legende": {
+  "x": 1080.0,
+  "y": 20.0,
+  "l": 700.0,
+  "h": 100.0
+ },
+ "zones": [
+  {
+   "id": "z1",
+   "titre": "Saisie : appareils, chutes, collecteurs",
+   "x": 40.0,
+   "y": 140.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z2",
+   "titre": "Calcul : NF DTU 60.11 P2",
+   "x": 40.0,
+   "y": 480.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z3",
+   "titre": "Ce que l'outil rend",
+   "x": 40.0,
+   "y": 820.0,
+   "l": 1740.0,
+   "h": 180.0
+  },
+  {
+   "id": "zp",
+   "titre": "Mis de côté pour l'instant",
+   "x": 40.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 280.0
+  },
+  {
+   "id": "zq",
+   "titre": "Décisions du 2026-11-29",
+   "x": 930.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 280.0
+  }
+ ],
+ "tuiles": [
+  {
+   "id": "a0",
+   "x": 80.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Plans et programme",
+   "texte": [
+    "appareils par logement ou local, niveaux, gaines"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a4",
+   "x": 380.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Appareils",
+   "texte": [
+    "tableau 1 : unités de raccordement, partagés en EU et EV"
+   ],
+   "note": "bibliothèque reprise de l'Eau froide"
+  },
+  {
+   "id": "a5",
+   "x": 680.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Chutes EU et EV",
+   "texte": [
+    "par gaine, sur les niveaux, embranchement > 45° ou ≤ 45°"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a6",
+   "x": 980.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Collecteurs",
+   "texte": [
+    "suspendus ou enterrés, séparatifs ou unitaires, pente, matériau"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a8",
+   "x": 1280.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Sorties en façade",
+   "texte": [
+    "une sortie par bâtiment ou par regard"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a1",
+   "x": 80.0,
+   "y": 320.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Calculette Eau froide",
+   "texte": [
+    "réseau CVC enregistré en JSON"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a2",
+   "x": 380.0,
+   "y": 320.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Reprise des appareils",
+   "texte": [
+    "niveaux, logements et appareils, sans le tracé"
+   ],
+   "note": "appareils seuls, sans le tracé (décision 6)"
+  },
+  {
+   "id": "a3",
+   "x": 680.0,
+   "y": 320.0,
+   "l": 540.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Synoptique de saisie",
+   "texte": [
+    "repris de l'Eau froide : tracé à angle droit, niveaux extensibles, groupes, appareil seul, disposition automatique"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c1",
+   "x": 80.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débits",
+   "texte": [
+    "Qww = K √ΣDU et Qmax (§ 5.3.2, tableaux 1 et 4)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c2",
+   "x": 380.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Raccordements",
+   "texte": [
+    "tableaux 3, 5 et 6 ; 10 m, 3 coudes, H 1 m, pente 1 % (§ 6.1)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c3",
+   "x": 680.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Chutes",
+   "texte": [
+    "tableau 7 ; EV, ou plus de 11 appareils : DN 100 (§ 5.4)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c4",
+   "x": 980.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Collecteurs",
+   "texte": [
+    "tableaux 8 (50 %) et 9 (70 %), 1 à 5 cm/m, au moins la chute (§ 5.5)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c6",
+   "x": 1280.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Alertes",
+   "texte": [
+    "pente, limites des raccordements, hors tableaux, diamètre réduit vers l'aval"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c7",
+   "x": 380.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Ventilation secondaire",
+   "texte": [
+    "NF EN 12056-2, tableau 12"
+   ],
+   "note": "en option, signalée hors DTU"
+  },
+  {
+   "id": "c5",
+   "x": 680.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Ventilation primaire",
+   "texte": [
+    "diamètre de la chute, regroupement au DN supérieur (§ 6.2)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r0",
+   "x": 80.0,
+   "y": 880.0,
+   "l": 200.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Hub B27",
+   "texte": [
+    "carte réservée, remplie à la publication"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r1",
+   "x": 320.0,
+   "y": 880.0,
+   "l": 260.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Pilotage par une IA",
+   "texte": [
+    "convention b27-outil 1, outils eaux_usees_"
+   ],
+   "note": "repris de l'Eau froide"
+  },
+  {
+   "id": "r2",
+   "x": 620.0,
+   "y": 880.0,
+   "l": 220.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Enregistrement",
+   "texte": [
+    "fichier JSON et navigateur"
+   ],
+   "note": "ouvrir vérifié ; enregistrer à essayer"
+  },
+  {
+   "id": "r3",
+   "x": 980.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Transmission au VRD",
+   "texte": [
+    "par sortie : débit, DN, pente, réseau, fil d'eau"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r5",
+   "x": 1280.0,
+   "y": 880.0,
+   "l": 200.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Lot VRD",
+   "texte": [
+    "regards, branchement, assainissement"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r4",
+   "x": 1540.0,
+   "y": 880.0,
+   "l": 230.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Note de calcul",
+   "texte": [
+    "charte B27, sources citées, imprimable"
+   ],
+   "note": "reprise de l'Eau froide"
+  },
+  {
+   "id": "p1",
+   "x": 80.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Chute unique",
+   "texte": [
+    "EU et EV dans une même chute : hors du DTU (§ 5.1)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p2",
+   "x": 360.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Relevage, débits continus",
+   "texte": [
+    "NF EN 12056-4, Qc et Qp de la NF EN 12056-2"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p3",
+   "x": 640.0,
+   "y": 1100.0,
+   "l": 230.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Eaux pluviales",
+   "texte": [
+    "NF DTU 60.11 P3 : autres outils B27"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p4",
+   "x": 80.0,
+   "y": 1210.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Hors du bâtiment",
+   "texte": [
+    "assainissement, NF EN 752 : lot VRD"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p5",
+   "x": 360.0,
+   "y": 1210.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Cuivre, PP, PE",
+   "texte": [
+    "cuivre peu employé ; PP et PE sous avis technique"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p6",
+   "x": 640.0,
+   "y": 1210.0,
+   "l": 230.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Appareils professionnels",
+   "texte": [
+    "cuisines, laboratoires : calcul au cas par cas"
+   ],
+   "note": ""
+  }
+ ],
+ "textes": [
+  {
+   "id": "q1",
+   "x": 955.0,
+   "y": 1085.0,
+   "l": 800.0,
+   "h": 220.0,
+   "italique": false,
+   "lignes": [
+    "1. Périmètre : raccordements, chutes, collecteurs suspendus et enterrés jusqu'à la sortie en façade, ventilation primaire ; ventilation secondaire en option (NF EN 12056-2, tableau 12), signalée hors DTU.",
+    "2. Chutes EU et EV toujours séparées (§ 5.1) ; collecteurs séparatifs (tableau 8) ou unitaires (tableau 9), au choix par collecteur ; eaux pluviales à part.",
+    "3. Matériaux : PVC et fonte ; cuivre, PP et PE de côté.",
+    "4. Pente par conduite, 1 % par défaut, alerte sous 1 % ; au-delà de 5 cm/m, hors des tableaux.",
+    "5. VRD : par sortie, débit probable et Qmax, réseau, DN, matériau, pente, fil d'eau si l'altitude est saisie.",
+    "6. Reprise Eau froide : niveaux, logements, blocs et appareils seuls, sans le tracé ; WC à robinet de chasse à choisir, postes d'eau non repris.",
+    "7. Tableau 5 : jamais moins que la ligne précédente (56 mm à 2,00 l/s), avec alerte.",
+    "8. Au-delà du tableau 2 : diamètres de la NF EN 12056-2, cités.",
+    "9. Un type d'utilisation (K du tableau 4) par projet, le plus fort en cas d'usage mixte."
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "a0",
+   "vers": "a4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a4",
+   "vers": "a5",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a5",
+   "vers": "a6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a6",
+   "vers": "a8",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a1",
+   "vers": "a2",
+   "libelle": "",
+   "pointille": true,
+   "points": []
+  },
+  {
+   "de": "a2",
+   "vers": "a4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a2",
+   "vers": "a3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a3",
+   "vers": "a5",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a3",
+   "vers": "a6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a3",
+   "vers": "c1",
+   "libelle": "réseau saisi",
+   "pointille": false,
+   "points": [
+    [
+     950.0,
+     460.0
+    ],
+    [
+     290.0,
+     460.0
+    ]
+   ]
+  },
+  {
+   "de": "c1",
+   "vers": "c2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c2",
+   "vers": "c3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c3",
+   "vers": "c4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c4",
+   "vers": "c6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c3",
+   "vers": "c5",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c5",
+   "vers": "c7",
+   "libelle": "",
+   "pointille": true,
+   "points": []
+  },
+  {
+   "de": "c4",
+   "vers": "r3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "r3",
+   "vers": "r5",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c6",
+   "vers": "r4",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1655.0,
+     580.0
+    ]
+   ]
+  },
+  {
+   "de": "r1",
+   "vers": "r4",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     450.0,
+     990.0
+    ],
+    [
+     1655.0,
+     990.0
+    ]
+   ]
+  }
+ ]
+}

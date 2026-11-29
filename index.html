@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensionnement Eaux usées et Eaux vannes</title>
+<meta name="description" content="Évacuation des eaux usées et des eaux vannes selon le NF DTU 60.11 P2 : raccordements, chutes, collecteurs et ventilation, saisis sur un synoptique, avec la note de calcul et les débits transmis au VRD.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Outils B27">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Dimensionnement Eaux usées et Eaux vannes">
+<meta property="og:description" content="Raccordements, chutes, collecteurs et ventilation des EU et EV, NF DTU 60.11 P2, saisie sur synoptique.">
+<meta property="og:url" content="https://mamalric.github.io/calculette-eaux-usees/">
+<meta property="og:image" content="https://mamalric.github.io/calculette-eaux-usees/apercu.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calculette Eaux usées, un outil B27 : tuyau">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Favicon : SVG pour les navigateurs récents, PNG et ICO pour les autres et pour les messageries. -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="icon" href="favicon.ico?v=1" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="theme-color" content="#7da32f">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Pilotage par une IA">
+<link rel="describedby" type="application/json" href="b27-outil.json">
+<link rel="stylesheet" href="src/style.css?v=1">
+<script>try{var t=localStorage.getItem('calculette_eu_theme');document.documentElement.dataset.theme=t||'light';}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo" data-ico="tuyau" data-ico-taille="20"></span>
+  <div class="titre">
+    <h1>Dimensionnement Eaux usées et Eaux vannes</h1>
+    <span class="sub">Raccordements, chutes, collecteurs et ventilation, des appareils à la sortie, selon le NF DTU 60.11 P2 (août 2013)</span>
+  </div>
+  <span class="espace"></span>
+  <div class="actions noprint">
+    <button type="button" class="btn sec" id="bOuvrir" data-ico="ouvrir" title="Ouvrir un réseau enregistré (.json)">Ouvrir</button>
+    <button type="button" class="btn sec" id="bEnregistrer" data-ico="telecharger" title="Enregistrer le réseau dans un fichier .json">Enregistrer</button>
+    <button type="button" class="btn sec" id="bReprise" data-ico="goutte" title="Reprendre les niveaux, les logements et les appareils d'un réseau de la Calculette Eau froide (.json)">Eau froide</button>
+    <button type="button" class="btn sec" id="btnSynthese" data-ico="copier" title="Synthèse en texte, à coller dans un mail ou une note">Synthèse</button>
+    <button type="button" class="btn sec" id="bNote" data-ico="imprimante" title="Ouvrir la note de calcul à la charte B27, à enregistrer en PDF">Note de calcul</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <button type="button" class="bouton-icone" id="btnTheme" aria-label="Changer de thème"></button>
+    <button type="button" class="bouton-icone" id="btnApropos" data-ico="engrenage" aria-label="À propos et sources" title="À propos de l'outil"></button>
+  </div>
+  <nav class="onglets noprint" role="tablist" aria-label="Parties du calcul">
+    <button type="button" role="tab" id="tab-projet" data-onglet="projet" aria-controls="onglet-projet" data-ico="dossier">Projet et hypothèses</button>
+    <button type="button" role="tab" id="tab-reseau" data-onglet="reseau" aria-controls="onglet-reseau" data-ico="reseau">Synoptique</button>
+    <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="onglet-resultats" data-ico="tableau">Résultats</button>
+    <span class="espace"></span>
+    <div class="resume" id="resume" aria-live="polite"></div>
+  </nav>
+</header>
+
+<div id="popAide" popover="auto" role="tooltip"></div>
+
+<dialog id="dlgApropos" class="modale noprint" aria-labelledby="dlgAproposTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAproposTitre" data-ico="engrenage" data-ico-taille="15">À propos de l'outil</h2>
+    <span class="espace"></span>
+    <button type="button" class="bouton-icone" id="btnAproposFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps" id="aproposCorps"></div>
+</dialog>
+
+<dialog id="dlgSynthese" class="modale noprint" aria-labelledby="dlgSyntheseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgSyntheseTitre" data-ico="copier" data-ico-taille="15">Synthèse du calcul</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnCopier" data-ico="copier">Copier</button>
+    <button type="button" class="bouton-icone" id="btnSyntheseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <textarea class="synthese" id="txtSynthese" readonly aria-label="Synthèse du calcul"></textarea>
+    <p class="hint">Texte brut, à coller dans un mail ou une note. Les valeurs suivent les saisies en cours.</p>
+  </div>
+</dialog>
+
+<dialog id="dlgAppareils" class="modale noprint" aria-labelledby="dlgAppareilsTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAppareilsTitre" data-ico="plus" data-ico-taille="15">Appareils de <span id="bibliCible"></span></h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnBibliFin">Terminé</button>
+    <button type="button" class="bouton-icone" id="btnBibliFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <p class="hint" id="bibliAide" style="margin:0 0 14px"></p>
+    <div id="bibliCorps"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgReprise" class="modale noprint" aria-labelledby="dlgRepriseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgRepriseTitre" data-ico="goutte" data-ico-taille="15">Reprendre un réseau Eau froide</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnRepriseOk" disabled>Reprendre</button>
+    <button type="button" class="bouton-icone" id="btnRepriseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <p class="hint" style="margin:0 0 12px">Fichier .json enregistré par la Calculette Eau froide (volet CVC). Sont repris les niveaux, les logements, les blocs sanitaires et les appareils seuls, avec leurs appareils convertis ; pas le tracé : la chute et le collecteur de départ sont à redessiner. Le réseau en cours est remplacé.</p>
+    <button type="button" class="btn sec petit" id="bRepriseFichier" data-ico="ouvrir">Choisir le fichier</button>
+    <input type="file" id="fichierEF" accept=".json,application/json" hidden>
+    <div id="repriseCorps" style="margin-top:14px"></div>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- ===================== Projet et hypothèses ===================== -->
+  <section class="onglet" id="onglet-projet" data-onglet="projet" role="tabpanel" aria-labelledby="tab-projet">
+    <div class="grille">
+      <div>
+        <div class="panel">
+          <h2 data-ico="dossier">Projet<span class="droite"><button type="button" class="btn sec petit" id="bExemple" data-ico="ampoule" title="Charger l'immeuble de l'annexe A du DTU">Exemple</button><button type="button" class="btn sec petit" id="bNouveau" data-ico="nouveau">Nouveau</button></span></h2>
+          <div class="body" id="formAffaire"></div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="imprimante">Cartouche de la note de calcul</h2>
+          <div class="body">
+            <div id="formNote"></div>
+            <p class="hint">La note s'ouvre dans un nouvel onglet, à la charte B27 : page de garde, suivi des révisions, sommaire, synoptique et résultats. Ctrl + P pour l'enregistrer en PDF.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="reglages">Hypothèses de calcul</h2>
+          <div class="body">
+            <div class="grid2">
+              <div class="fld pleine"><label for="pUtilisation" data-aide="utilisation">Type d'utilisation (coefficient K)</label>
+                <select id="pUtilisation"></select></div>
+              <div class="fld"><label for="pK" data-aide="k">K imposé par le marché</label><div class="ligne"><input id="pK" type="number" step="0.1" min="0" placeholder="aucun"></div></div>
+              <div class="fld"><label for="pPente" data-aide="pente">Pente par défaut</label><div class="ligne"><input id="pPente" type="number" step="0.5" min="0"><span class="unite">%</span></div></div>
+              <div class="fld"><span class="intitule">Matériau par défaut</span><div class="segments" role="group" aria-label="Matériau par défaut" id="pMateriau"><button type="button" data-mat="pvc">PVC</button><button type="button" data-mat="fonte">Fonte</button></div></div>
+              <div class="fld"><span class="intitule" data-aide="collecteur">Collecteurs par défaut</span><div class="segments" role="group" aria-label="Collecteurs par défaut" id="pCollecteur"><button type="button" data-val="unitaire">Unitaires</button><button type="button" data-val="separatif">Séparatifs</button></div></div>
+              <div class="fld pleine"><span class="intitule" data-aide="embranchement">Embranchements sur les chutes, par défaut</span><div class="segments" role="group" aria-label="Embranchements par défaut" id="pEmbranchement"><button type="button" data-val="sup45">À plus de 45°</button><button type="button" data-val="inf45">À 45° au plus</button></div></div>
+            </div>
+            <p class="hint" id="aideK" style="margin:10px 0 0"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="couches">Niveaux<span class="droite"><button type="button" class="btn sec petit" id="bAjoutEtage" data-ico="plus">Niveau</button><button type="button" class="btn sec petit" id="bRetireEtage" data-ico="moins">Niveau</button></span></h2>
+          <div class="body">
+            <table class="etages"><thead><tr><th>Niveau</th><th>Altitude (m)</th></tr></thead><tbody id="listeEtages"></tbody></table>
+            <p class="hint">Altitude du plancher. Un élément posé dans une bande du synoptique prend ce niveau ; un tronçon qui change de niveau est une chute.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Synoptique ===================== -->
+  <section class="onglet" id="onglet-reseau" data-onglet="reseau" role="tabpanel" aria-labelledby="tab-reseau" hidden>
+    <div class="grille synoptique">
+      <div>
+        <div class="panel">
+          <h2 data-ico="reseau">Synoptique du réseau<span class="droite"><button type="button" class="btn sec petit" id="bCadrer" data-ico="cadrer" title="Voir tout le réseau">Cadrer</button><label class="vue-bat" id="vueBat" hidden>Voir <select id="choixBat" aria-label="Sortie à voir"></select></label></span></h2>
+          <div class="body">
+            <div class="outils">
+              <div class="segments" role="group" aria-label="Outil">
+                <button type="button" data-outil="selection" aria-pressed="true" title="Sélectionner, déplacer un nœud avec ce qui s'y raccorde (touche Échap)">Sélection</button>
+                <button type="button" data-outil="tracer" title="Tracer des traits droits, horizontaux ou verticaux, de nœud en nœud">Tracer</button>
+              </div>
+              <button type="button" class="btn sec petit" data-action="inserer" data-ico="plus" title="Pose un nœud au milieu du tronçon sélectionné">Nœud sur le tronçon</button>
+              <button type="button" class="btn sec petit" data-action="groupe" data-ico="plus" title="Transforme le nœud en bout de ligne sélectionné en logement ou groupe d'appareils"><span class="lib">En logement</span></button>
+              <button type="button" class="btn sec petit" data-action="seul" data-ico="plus" title="Transforme le nœud en bout de ligne sélectionné en un appareil seul : un WC, un lavabo, une grille de sol">Appareil seul</button>
+              <button type="button" class="btn sec petit" data-action="sortie" data-ico="plus" title="Ajoute une sortie, pour un autre bâtiment ou un autre regard">Sortie</button>
+              <label class="affichage">Couleurs <select id="affichage" aria-label="Couleurs du synoptique">
+                <option value="reseau">Réseau (EU, EV, unitaire)</option><option value="nature">Nature</option><option value="diametre">Diamètre</option><option value="materiau">Matériau</option>
+              </select></label>
+              <span class="aide" id="aideMode"></span>
+            </div>
+            <svg id="synoptique" aria-label="Synoptique du réseau d'évacuation"></svg>
+            <div class="legende-syn" id="legendeSyn"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="curseur">Sélection</h2>
+          <div class="body" id="panneau"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Résultats ===================== -->
+  <section class="onglet" id="onglet-resultats" data-onglet="resultats" role="tabpanel" aria-labelledby="tab-resultats" hidden>
+    <div class="panel">
+      <h2 data-ico="succes">Synthèse</h2>
+      <div class="body">
+        <div class="chiffres" id="chiffres"></div>
+        <ul class="alertes" id="alertes"></ul>
+        <div class="tableau" id="blocSorties"><table class="res" id="tabSorties"></table></div>
+        <div class="grid2" style="align-items:end;margin-top:12px">
+          <p class="hint pleine" id="transmission" style="margin:0"></p>
+          <div><button type="button" class="btn" id="bCopierVRD" data-ico="echange">Copier pour le VRD</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="tuyau">Chutes et ventilation</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabChutes"></table></div><div class="tableau" id="blocRegroupements" style="margin-top:12px"><table class="res" id="tabRegroupements"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="reseau">Tronçons</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabTroncons"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="tableau">Raccordements individuels des appareils (tableau 3)</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabRacc"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="jauge">Profil du fil d'eau jusqu'à la sortie<span class="droite"><button type="button" class="btn sec petit" data-aller="reseau" id="bVoirProfil" data-ico="reseau">Voir sur le synoptique</button></span></h2>
+      <div class="body" id="bilan"></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="livre">Hypothèses</h2>
+      <div class="body"><ul class="hyp" id="hypotheses"></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>Outil d'aide au dimensionnement à usage professionnel, qui ne remplace pas le jugement de l'ingénieur. Le NF DTU 60.11 P2 vise l'évacuation gravitaire des eaux usées et des eaux vannes dans les bâtiments, à colonnes de chute séparées ; il ne traite pas de l'assainissement (lot VRD). Méthode et sources : rouage en haut à droite.</div>
+  <div class="noprint">Tout le calcul se fait dans le navigateur : rien n'est envoyé ni conservé ailleurs, hormis le dernier réseau et le choix du thème, gardés dans ce navigateur.</div>
+  <div class="noprint">Pilotable par une IA (calcul, contrôle et note) : <a href="llms.txt">llms.txt</a>.</div>
+</footer>
+
+<script src="src/charte.js?v=1"></script>
+<script src="src/dtu6011p2.js?v=1"></script>
+<script src="src/api_ia.js?v=1"></script>
+<script src="src/appareils_svg.js?v=1"></script>
+<script src="src/synoptique.js?v=1"></script>
+<script src="src/charte_b27.js?v=1"></script>
+<script src="src/bilan.js?v=1"></script>
+<script src="src/note_b27.js?v=1"></script>
+<script src="src/eu.js?v=1"></script>
+</body>
+</html>

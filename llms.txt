@@ -1,0 +1,57 @@
+# Calculette Eaux usées et Eaux vannes (outils B27)
+
+> Évacuation gravitaire des eaux usées (EU) et des eaux vannes (EV) dans les bâtiments selon le NF DTU 60.11 P2 (août 2013) : raccordements des appareils, chutes et ventilation primaire, collecteurs séparatifs ou unitaires jusqu'à la sortie, débit et canalisation transmis au lot VRD. Un agent peut calculer, contrôler la conformité, reprendre les appareils d'un réseau de la Calculette Eau froide et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Base URL: https://mamalric.github.io/calculette-eaux-usees/
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
+
+## Trois façons de piloter
+
+1. Agent qui pilote un navigateur : ouvrir `index.html`, puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.exemple()`, `B27.calculer(reseau)`, `B27.charger(reseau)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`, `B27.reprendreEauFroide(reseau)`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
+2. Agent qui exécute du code : copier `src/api_ia.js` et `src/dtu6011p2.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)` (rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire), `IA.reprendreEauFroide(reseauEauFroide, correspondances)`.
+3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : cloner le dépôt https://github.com/mamalric/calculette-eaux-usees puis `claude mcp add eaux-usees -- node <dossier>/src/mcp_serveur.js`.
+
+## Outils
+
+- `eaux_usees_catalogue` : appareils (identifiants, réseau EU ou EV, unités de raccordement DU du tableau 1, diamètres du tableau 3), types d'utilisation et coefficient K (tableau 4), tubes de chaque matériau, tableaux 7, 8 et 9, règles de pente et de raccordement.
+- `eaux_usees_exemple` : l'immeuble de l'annexe A du DTU, au bon format, à recopier.
+- `eaux_usees_calculer { reseau }` : débits (Qww = K √ΣDU, Qmax), nature et diamètre de chaque tronçon et de chaque part (EU, EV, ou EU+EV en unitaire), chutes et ventilations, sorties transmises au VRD, fils d'eau, contrôles des § 5 et § 6.
+- `eaux_usees_reprendre_eau_froide { reseau_eau_froide, correspondances }` : reprend les niveaux, les logements, les groupes et les appareils seuls d'un réseau CVC de la Calculette Eau froide, sans son tracé ; le WC à robinet de chasse est à choisir, les postes d'eau ne sont pas repris. Rend un réseau de départ (une sortie, un collecteur, une chute, un raccordement par groupe, longueurs par défaut) à faire redessiner.
+- Dans la page seulement : `eaux_usees_lire`, `eaux_usees_charger { reseau }`, `eaux_usees_restaurer`, `eaux_usees_note { affaire, sortie }`.
+
+Chaque calcul rend un résumé : `conforme`, `verdict`, valeurs en unités explicites (`qmax_ls`, `somme_du_ls`, `pente_pct`, `fil_eau_m`...), arrondies au millième, `sorties` (ce qui part vers le lot VRD), `chutes`, `troncons`, `raccordements_individuels`, `profils_fil_eau`, `alertes` qui citent le paragraphe du texte, `hypotheses`, `erreurs` et `completions` (valeurs prises par défaut ou déduites).
+
+## Format des réseaux
+
+Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `eaux_usees_calculer`).
+
+- Réseau en arbre qui part de la sortie : `noeuds` (`id`, `type` : `sortie`, `noeud` ou `groupe`) et `troncons` (`de` côté sortie, `vers` côté appareils, `longueur` développée en m). L'eau coule de `vers` à `de`. Les coordonnées `x`, `y` sont facultatives : la page dispose le synoptique.
+- Niveaux : `parametres.etages` liste les niveaux du bas vers le haut avec leur `altitude` en m ; le champ `etage` d'un nœud est l'indice du niveau (0 pour le premier). Un tronçon entre deux niveaux est une chute ; sur un niveau, un tronçon qui reçoit une chute est un collecteur, un tronçon qui mène à une chute est un raccordement. `nature` l'impose.
+- Appareils : `appareils` d'un groupe compte chaque appareil par l'identifiant du catalogue. `nombre` : groupes identiques raccordés au même point, chacun par sa propre conduite (le raccordement est dimensionné pour un seul, chutes et collecteurs pour tous). `seul: true` : un appareil seul.
+- Réseaux : raccordements et chutes toujours séparés EU et EV (§ 5.1) ; collecteurs unitaires (tableau 9) ou séparatifs (tableau 8), par `parametres.collecteur` ou `reseau` sur le tronçon. À l'aval d'un collecteur unitaire, tout reste unitaire.
+- Pentes en % (cm/m), 1 % au moins (§ 6.1, § 6.3). `filEau` sur un nœud (pied de chute par exemple) : cote en m, descendue le long des collecteurs jusqu'à la sortie.
+- Ventilation secondaire (`ventilation: "secondaire"` sur une chute) : hors du NF DTU 60.11 P2, calculée selon la NF EN 12056-2 (tableau 12) et signalée comme telle.
+
+## Déroulé type
+
+1. Lire `eaux_usees_catalogue` et `eaux_usees_exemple`.
+2. Décrire le réseau : sortie (`type: "sortie"`), jonctions et pieds de chute (`noeud`), logements ou groupes d'appareils (`groupe`, avec `appareils` par identifiant), tronçons (`de`, `vers`, `longueur` en m), niveaux dans `parametres.etages`, type d'utilisation (coefficient K). Si un réseau Eau froide existe, partir de `eaux_usees_reprendre_eau_froide`.
+3. `eaux_usees_calculer`, corriger les erreurs, rapporter le verdict, les alertes et les completions à l'utilisateur.
+4. Transmettre au lot VRD, par sortie, `qmax_ls`, le réseau, le DN, le matériau et la pente du départ, et le fil d'eau s'il est connu.
+5. Note de calcul : dans la page, `eaux_usees_charger` puis `eaux_usees_note`. L'indice de la note ne change qu'à une nouvelle diffusion.
+
+## Règles pour l'agent
+
+- Ne jamais rendre un débit ou un diamètre sans le verdict, les alertes et les valeurs prises par défaut.
+- Le type d'utilisation (K), les pentes, le réseau des collecteurs et les longueurs sont des choix de l'ingénieur : les lui faire confirmer.
+- `charger` remplace le réseau saisi par l'utilisateur dans la page ; `restaurer` le remet.
+
+## Documents
+
+- [Description des outils](b27-outil.json): noms, rôles et schémas JSON des entrées, page, moteur, serveur MCP
+- [Calculette](index.html): saisie sur synoptique, résultats et note de calcul
+- [Module des outils](src/api_ia.js): schéma, calcul, résumé et reprise de l'eau froide, page et Node
+- [Moteur NF DTU 60.11 P2](src/dtu6011p2.js): valeurs relevées dans le texte, source rappelée sur chacune
+- [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance
+- [Convention commune](docs/pilotage-ia.md): comment rendre une calculette B27 pilotable par une IA

@@ -1,0 +1,915 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-eaux-usees",
+ "nom": "Calculette Eaux usées et Eaux vannes",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-eaux-usees/",
+ "description": "Évacuation gravitaire des eaux usées (EU) et des eaux vannes (EV) dans le bâtiment selon le NF DTU 60.11 P2 (août 2013) : raccordements des appareils, chutes, collecteurs suspendus ou enterrés (séparatifs ou unitaires), ventilation primaire et, en option, secondaire (NF EN 12056-2). Rend, par sortie, le débit et le diamètre transmis au lot VRD.",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note.",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-eaux-usees/",
+   "titre": "Dimensionnement Eaux usées et Eaux vannes",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, calcul, résumé et reprise d'un réseau Eau froide"
+  },
+  {
+   "fichier": "src/dtu6011p2.js",
+   "global": "DTU6011P2",
+   "node": "require('./src/dtu6011p2.js')",
+   "role": "moteur NF DTU 60.11 P2"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "eaux_usees_catalogue",
+   "title": "Catalogue des appareils, matériaux et tableaux",
+   "description": "Rend les appareils sanitaires (identifiants, réseau EU ou EV, unités de raccordement du tableau 1 et diamètres du tableau 3 du NF DTU 60.11 P2), les types d'utilisation (K), les DN de chaque matériau, les tableaux des chutes et des collecteurs et les correspondances avec la Calculette Eau froide. À lire avant de saisir un réseau.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_exemple",
+   "title": "Exemple de réseau",
+   "description": "Rend l'immeuble de l'annexe A du NF DTU 60.11 P2 (12 appartements, deux chutes, buanderie, collecteurs unitaires) au format attendu par eaux_usees_calculer : modèle à recopier.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_calculer",
+   "title": "Dimensionner les eaux usées et vannes (NF DTU 60.11 P2)",
+   "description": "Dimensionne l'évacuation gravitaire EU et EV selon le NF DTU 60.11 P2 (août 2013) : débits probables Qww = K √ΣDU et charges Qmax, diamètres des raccordements (tableaux 3, 5, 6), des chutes (tableau 7 ; ventilation secondaire par la NF EN 12056-2, tableau 12), des collecteurs séparatifs ou unitaires (tableaux 8 et 9), ventilation primaire et regroupements (§ 6.2), contrôles du § 6.1 (10 m, 3 coudes, 1 m) et des pentes, fils d'eau. Rend par sortie le débit et le diamètre à transmettre au lot VRD, conforme, verdict, alertes citées et hypothèses. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau d'évacuation en arbre qui part de la sortie (vers le lot VRD) : sorties (type sortie), nœuds (jonctions, pieds de chute, piquages), groupes d'appareils (logements, blocs sanitaires ou appareil seul) et tronçons. Un tronçon porte les canalisations d'une même gaine : la part EU et la part EV (WC et urinoirs), séparées dans les raccordements et les chutes ; un collecteur unitaire les réunit. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut.",
+        "properties": {
+         "utilisation": {
+          "type": "string",
+          "enum": [
+           "maison",
+           "bureau",
+           "collectif",
+           "hopital",
+           "ecole",
+           "restaurant",
+           "hotel",
+           "public",
+           "laboratoire"
+          ],
+          "default": "collectif",
+          "description": "Type d'utilisation du tableau 4, qui fixe le coefficient de simultanéité K : maison et bureau 0,5 ; collectif, hopital, ecole, restaurant, hotel 0,7 ; public (toilettes ou douches publiques) 1,0 ; laboratoire 1,2. En usage mixte, prendre le plus fort."
+         },
+         "k": {
+          "type": "number",
+          "description": "Coefficient K imposé par les documents particuliers du marché (sinon celui du type d'utilisation)."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "pvc",
+           "fonte"
+          ],
+          "default": "pvc",
+          "description": "Matériau par défaut des canalisations (tableau 2)."
+         },
+         "pente": {
+          "type": "number",
+          "default": 1,
+          "description": "Pente par défaut des raccordements et des collecteurs, en % (cm/m). 1 % minimum (§ 6.1 et § 6.3) ; tableaux 8 et 9 de 1 à 5 cm/m."
+         },
+         "collecteur": {
+          "type": "string",
+          "enum": [
+           "separatif",
+           "unitaire"
+          ],
+          "default": "unitaire",
+          "description": "Réseau par défaut des collecteurs : unitaire EU+EV (tableau 9, remplissage 70 %) ou séparatif (tableau 8, 50 %)."
+         },
+         "embranchement": {
+          "type": "string",
+          "enum": [
+           "sup45",
+           "inf45"
+          ],
+          "default": "sup45",
+          "description": "Angle des embranchements sur les chutes, par défaut : sup45 à plus de 45°, inf45 à 45° au plus (tableau 7)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. Un tronçon entre deux niveaux est une chute.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher, en m."
+            }
+           }
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "sortie",
+            "noeud",
+            "groupe"
+           ],
+           "description": "sortie : sortie du bâtiment vers le lot VRD (racine) ; noeud : jonction, pied de chute, piquage ; groupe : appareils raccordés."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "appareils": {
+           "type": "object",
+           "description": "Groupe : nombre de chaque appareil, par identifiant (catalogue).",
+           "properties": {
+            "evier": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Évier : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavevaisselle": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-vaisselle : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavabo": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lavabo : EU, 0.3 l/s (tableau 1)"
+            },
+            "lavemain": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-mains : EU, 0.3 l/s (tableau 1)"
+            },
+            "bidet": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Bidet : EU, 0.3 l/s (tableau 1)"
+            },
+            "douche": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Douche à grille fixe : EU, 0.4 l/s (tableau 1)"
+            },
+            "douchebouchon": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Douche avec bouchon : EU, 0.5 l/s (tableau 1)"
+            },
+            "baignoire": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Baignoire : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavelinge": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-linge jusqu'à 6 kg : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavelinge12": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-linge jusqu'à 12 kg : EU, 1 l/s (tableau 1)"
+            },
+            "bac": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Bac à laver : EU, 0.8 l/s (tableau 1)"
+            },
+            "grille50": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 50 : EU, 0.6 l/s (tableau 1)"
+            },
+            "grille70": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 70 : EU, 1 l/s (tableau 1)"
+            },
+            "grille100": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 100 : EU, 1.3 l/s (tableau 1)"
+            },
+            "groupesecu": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Groupe de sécurité : EU, sans unité de raccordement au tableau 1"
+            },
+            "wc": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "WC 6 l ou 7,5 l : EV, 2 l/s (tableau 1)"
+            },
+            "wc9": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "WC 9 l : EV, 2.5 l/s (tableau 1)"
+            },
+            "urinoir": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir avec chasse d'eau : EV, 0.5 l/s (tableau 1)"
+            },
+            "urinoirvanne": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir avec vanne de rinçage : EV, 0.3 l/s (tableau 1)"
+            },
+            "urinoirrigole": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir rigole, par place : EV, 0.2 l/s (tableau 1), nombre de places"
+            }
+           },
+           "additionalProperties": false
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Groupe : nombre de groupes identiques raccordés en ce point."
+          },
+          "seul": {
+           "type": "boolean",
+           "description": "Groupe réduit à un appareil seul."
+          },
+          "filEau": {
+           "type": "number",
+           "description": "Cote du fil d'eau en ce point, en m (repère libre, NGF par exemple) : elle descend le long des collecteurs, de leur pente, jusqu'à la sortie."
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté sortie (le tracé part de la sortie ; l'eau coule de vers à de)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté appareils."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur développée en m."
+          },
+          "nature": {
+           "type": "string",
+           "enum": [
+            "raccordement",
+            "chute",
+            "collecteur"
+           ],
+           "description": "Sinon déduite du tracé : chute entre deux niveaux ; sur un niveau, collecteur s'il reçoit une chute, raccordement s'il y mène."
+          },
+          "reseau": {
+           "type": "string",
+           "enum": [
+            "separatif",
+            "unitaire"
+           ],
+           "description": "Collecteur seulement : séparatif ou unitaire (sinon parametres.collecteur). Raccordements et chutes restent séparés (§ 5.1)."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Pente en % (raccordements et collecteurs), sinon parametres.pente."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "pvc",
+            "fonte"
+           ]
+          },
+          "embranchement": {
+           "type": "string",
+           "enum": [
+            "sup45",
+            "inf45"
+           ],
+           "description": "Chute : angle des embranchements (tableau 7)."
+          },
+          "ventilation": {
+           "type": "string",
+           "enum": [
+            "primaire",
+            "secondaire"
+           ],
+           "default": "primaire",
+           "description": "Chute : ventilation primaire (§ 6.2) ou secondaire en plus (NF EN 12056-2, tableau 12, hors DTU)."
+          },
+          "regroupement": {
+           "type": "string",
+           "description": "Chute : nom d'un regroupement de ventilations ; les chutes du même nom sortent en une seule ventilation, au DN immédiatement supérieur (§ 6.2)."
+          },
+          "coudes": {
+           "type": "integer",
+           "minimum": 0,
+           "description": "Raccordement : coudes à 90°, sans le coude de raccordement (3 au plus, § 6.1)."
+          },
+          "denivele": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Raccordement : dénivellation à 45° ou plus, en m (1,0 m au plus, § 6.1)."
+          },
+          "pose": {
+           "type": "string",
+           "enum": [
+            "suspendu",
+            "enterre"
+           ],
+           "description": "Collecteur : suspendu ou enterré (sans effet sur le calcul)."
+          },
+          "dnImpose": {
+           "type": "number",
+           "description": "DN imposé (existant), pris dans les DN du matériau."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_reprendre_eau_froide",
+   "title": "Reprendre les appareils d'un réseau Eau froide",
+   "description": "Transforme un réseau de la Calculette Eau froide (volet CVC, fichier .json) en réseau d'évacuation : mêmes niveaux, mêmes logements, blocs sanitaires et appareils seuls, appareils convertis (correspondances listées, celles à choisir signalées), sans le tracé, remplacé par une sortie, un collecteur et une chute à redessiner. Rend le réseau, à passer à eaux_usees_calculer ou eaux_usees_charger. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau_eau_froide"
+    ],
+    "properties": {
+     "reseau_eau_froide": {
+      "type": "object",
+      "description": "Réseau CVC de la Calculette Eau froide (parametres, noeuds, troncons)."
+     },
+     "correspondances": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Appareil eau froide vers appareil eaux usées, pour remplacer une correspondance proposée ou choisir celle qui manque (par exemple { \"wcrobinet\": \"wc9\" }) ; une chaîne vide n'en reprend aucun."
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_lire",
+   "title": "Lire le réseau de la page",
+   "description": "Rend le réseau affiché dans la page (celui que l'utilisateur a saisi) et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_charger",
+   "title": "Charger un réseau dans la page",
+   "description": "Remplace le réseau de la page par celui donné, dispose le synoptique s'il n'a pas de coordonnées, recalcule et rend le résumé. Le réseau remplacé reste récupérable par eaux_usees_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau d'évacuation en arbre qui part de la sortie (vers le lot VRD) : sorties (type sortie), nœuds (jonctions, pieds de chute, piquages), groupes d'appareils (logements, blocs sanitaires ou appareil seul) et tronçons. Un tronçon porte les canalisations d'une même gaine : la part EU et la part EV (WC et urinoirs), séparées dans les raccordements et les chutes ; un collecteur unitaire les réunit. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut.",
+        "properties": {
+         "utilisation": {
+          "type": "string",
+          "enum": [
+           "maison",
+           "bureau",
+           "collectif",
+           "hopital",
+           "ecole",
+           "restaurant",
+           "hotel",
+           "public",
+           "laboratoire"
+          ],
+          "default": "collectif",
+          "description": "Type d'utilisation du tableau 4, qui fixe le coefficient de simultanéité K : maison et bureau 0,5 ; collectif, hopital, ecole, restaurant, hotel 0,7 ; public (toilettes ou douches publiques) 1,0 ; laboratoire 1,2. En usage mixte, prendre le plus fort."
+         },
+         "k": {
+          "type": "number",
+          "description": "Coefficient K imposé par les documents particuliers du marché (sinon celui du type d'utilisation)."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "pvc",
+           "fonte"
+          ],
+          "default": "pvc",
+          "description": "Matériau par défaut des canalisations (tableau 2)."
+         },
+         "pente": {
+          "type": "number",
+          "default": 1,
+          "description": "Pente par défaut des raccordements et des collecteurs, en % (cm/m). 1 % minimum (§ 6.1 et § 6.3) ; tableaux 8 et 9 de 1 à 5 cm/m."
+         },
+         "collecteur": {
+          "type": "string",
+          "enum": [
+           "separatif",
+           "unitaire"
+          ],
+          "default": "unitaire",
+          "description": "Réseau par défaut des collecteurs : unitaire EU+EV (tableau 9, remplissage 70 %) ou séparatif (tableau 8, 50 %)."
+         },
+         "embranchement": {
+          "type": "string",
+          "enum": [
+           "sup45",
+           "inf45"
+          ],
+          "default": "sup45",
+          "description": "Angle des embranchements sur les chutes, par défaut : sup45 à plus de 45°, inf45 à 45° au plus (tableau 7)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. Un tronçon entre deux niveaux est une chute.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher, en m."
+            }
+           }
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "sortie",
+            "noeud",
+            "groupe"
+           ],
+           "description": "sortie : sortie du bâtiment vers le lot VRD (racine) ; noeud : jonction, pied de chute, piquage ; groupe : appareils raccordés."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "appareils": {
+           "type": "object",
+           "description": "Groupe : nombre de chaque appareil, par identifiant (catalogue).",
+           "properties": {
+            "evier": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Évier : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavevaisselle": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-vaisselle : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavabo": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lavabo : EU, 0.3 l/s (tableau 1)"
+            },
+            "lavemain": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-mains : EU, 0.3 l/s (tableau 1)"
+            },
+            "bidet": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Bidet : EU, 0.3 l/s (tableau 1)"
+            },
+            "douche": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Douche à grille fixe : EU, 0.4 l/s (tableau 1)"
+            },
+            "douchebouchon": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Douche avec bouchon : EU, 0.5 l/s (tableau 1)"
+            },
+            "baignoire": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Baignoire : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavelinge": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-linge jusqu'à 6 kg : EU, 0.5 l/s (tableau 1)"
+            },
+            "lavelinge12": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Lave-linge jusqu'à 12 kg : EU, 1 l/s (tableau 1)"
+            },
+            "bac": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Bac à laver : EU, 0.8 l/s (tableau 1)"
+            },
+            "grille50": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 50 : EU, 0.6 l/s (tableau 1)"
+            },
+            "grille70": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 70 : EU, 1 l/s (tableau 1)"
+            },
+            "grille100": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Grille de sol DN 100 : EU, 1.3 l/s (tableau 1)"
+            },
+            "groupesecu": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Groupe de sécurité : EU, sans unité de raccordement au tableau 1"
+            },
+            "wc": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "WC 6 l ou 7,5 l : EV, 2 l/s (tableau 1)"
+            },
+            "wc9": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "WC 9 l : EV, 2.5 l/s (tableau 1)"
+            },
+            "urinoir": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir avec chasse d'eau : EV, 0.5 l/s (tableau 1)"
+            },
+            "urinoirvanne": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir avec vanne de rinçage : EV, 0.3 l/s (tableau 1)"
+            },
+            "urinoirrigole": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Urinoir rigole, par place : EV, 0.2 l/s (tableau 1), nombre de places"
+            }
+           },
+           "additionalProperties": false
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Groupe : nombre de groupes identiques raccordés en ce point."
+          },
+          "seul": {
+           "type": "boolean",
+           "description": "Groupe réduit à un appareil seul."
+          },
+          "filEau": {
+           "type": "number",
+           "description": "Cote du fil d'eau en ce point, en m (repère libre, NGF par exemple) : elle descend le long des collecteurs, de leur pente, jusqu'à la sortie."
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté sortie (le tracé part de la sortie ; l'eau coule de vers à de)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté appareils."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur développée en m."
+          },
+          "nature": {
+           "type": "string",
+           "enum": [
+            "raccordement",
+            "chute",
+            "collecteur"
+           ],
+           "description": "Sinon déduite du tracé : chute entre deux niveaux ; sur un niveau, collecteur s'il reçoit une chute, raccordement s'il y mène."
+          },
+          "reseau": {
+           "type": "string",
+           "enum": [
+            "separatif",
+            "unitaire"
+           ],
+           "description": "Collecteur seulement : séparatif ou unitaire (sinon parametres.collecteur). Raccordements et chutes restent séparés (§ 5.1)."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Pente en % (raccordements et collecteurs), sinon parametres.pente."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "pvc",
+            "fonte"
+           ]
+          },
+          "embranchement": {
+           "type": "string",
+           "enum": [
+            "sup45",
+            "inf45"
+           ],
+           "description": "Chute : angle des embranchements (tableau 7)."
+          },
+          "ventilation": {
+           "type": "string",
+           "enum": [
+            "primaire",
+            "secondaire"
+           ],
+           "default": "primaire",
+           "description": "Chute : ventilation primaire (§ 6.2) ou secondaire en plus (NF EN 12056-2, tableau 12, hors DTU)."
+          },
+          "regroupement": {
+           "type": "string",
+           "description": "Chute : nom d'un regroupement de ventilations ; les chutes du même nom sortent en une seule ventilation, au DN immédiatement supérieur (§ 6.2)."
+          },
+          "coudes": {
+           "type": "integer",
+           "minimum": 0,
+           "description": "Raccordement : coudes à 90°, sans le coude de raccordement (3 au plus, § 6.1)."
+          },
+          "denivele": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Raccordement : dénivellation à 45° ou plus, en m (1,0 m au plus, § 6.1)."
+          },
+          "pose": {
+           "type": "string",
+           "enum": [
+            "suspendu",
+            "enterre"
+           ],
+           "description": "Collecteur : suspendu ou enterré (sans effet sur le calcul)."
+          },
+          "dnImpose": {
+           "type": "number",
+           "description": "DN imposé (existant), pris dans les DN du matériau."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_restaurer",
+   "title": "Restaurer le réseau d'avant",
+   "description": "Remet dans la page le réseau qu'avait remplacé le dernier eaux_usees_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_usees_note",
+   "title": "Note de calcul",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, hypothèses, appareils, synoptique, raccordements, chutes et ventilation, collecteurs, sorties transmises au VRD, conclusion) pour le réseau de la page, à imprimer en PDF depuis le navigateur. Option affaire : champs de la page de garde (projet, lieu, phase, numero, reference, date, indice, moa, moaAdresse, archi, archiAdresse, etabli, verifie). L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre (ils restent enregistrés dans la page)."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : la note s'ouvre dans un nouvel onglet (enregistrée en fichier si le navigateur bloque la fenêtre) ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}
