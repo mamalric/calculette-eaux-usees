@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29, publication
+- À la demande de Marius : dépôt public `mamalric/calculette-eaux-usees` créé, branches `main` et `dev` poussées, GitHub Pages activé depuis `main` quelques minutes après la création du dépôt (précaution notée dans le journal Eau froide après la suspension du compte du 28/11 : ne pas tout faire d'un seul coup).
+- Ajouté pour la publication : favicons PNG 32, ICO et Apple 180 tirés de `favicon.svg`, image d'aperçu `apercu.jpg` 1200 x 630 au modèle de l'Eau froide (rendues par Edge sans interface puis réduites par Pillow, script resté hors du projet), balises d'aperçu et d'icônes dans `index.html`, `README.md` court, `.nojekyll`, adresse définitive dans `llms.txt`.
+- Les rendus des deux urinoirs viennent des modèles 3D fournis par Marius pour l'Eau froide, dont la licence était notée à vérifier ; ils sont déjà en ligne sur le site Eau froide.
+- Hub B27 : carte "Dimensionnement Eaux usées et Eaux vannes" passée de "à venir" à bêta, avec le lien du site et un pitch à jour ; catalogue contrôlé par `tests/verifier_catalogue.py` (conforme) et carte regardée dans le Hub servi en local.
+
 ## 2026-11-29, code et vérification
 - Carte version 1 validée par Marius, avec ses neuf décisions et l'`id` `2026-11-29-calculette-eaux-usees`.
 - Moteur `src/dtu6011p2.js` : tableaux 1 à 9 du NF DTU 60.11 P2 et tableaux 1, 11 et 12 de la NF EN 12056-2, chacun cité ; chaque tronçon porte une part EU et une part EV (les deux tuyaux de la gaine), ou une part unitaire EU+EV pour un collecteur unitaire ; nature déduite du tracé (chute entre deux niveaux, collecteur sous une chute, raccordement au-dessus) ; groupes identiques raccordés chacun par sa conduite ; pas de réduction de diamètre vers l'aval, chute de diamètre constant, ventilation primaire, regroupements, ventilation secondaire signalée hors DTU dans les hypothèses ; limites des raccordements ; fils d'eau ; sorties à transmettre au VRD. Tests : annexe A retrouvée, 20 tests, et un stress test de 2 001 réseaux tirés au hasard recalculés à part (44 438 tronçons, aucun écart).

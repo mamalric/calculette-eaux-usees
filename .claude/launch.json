@@ -12,6 +12,20 @@
         "127.0.0.1"
       ],
       "port": 8768
+    },
+    {
+      "name": "hub-b27",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8771",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/mamalric/OneDrive/_code/dev/2026-08-29_Hub d'accueil outils et app"
+      ],
+      "port": 8771
     }
   ]
 }
