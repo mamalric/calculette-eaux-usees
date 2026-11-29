@@ -2,6 +2,10 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29, pilotage par une IA mis en commun
+- À la demande de Marius, la partie générique du pilotage par une IA sort des calculettes : copie maîtresse `_modele/_outils/pilotage-ia/pilotage_ia.js` (avec son `LISEZMOI.md` et `copier.py`), copie identique `src/pilotage_ia.js` chargée par la page avant `src/api_ia.js` et par Node.
+- Ici : `src/api_ia.js` garde schéma, completer, résumé, exemple, catalogue, reprise de l'Eau froide, outils et description, et confie lire, charger, restaurer, note, `window.B27` et WebMCP à la partie commune ; `src/mcp_serveur.js` ne garde que ses instructions ; `index.html` charge `src/pilotage_ia.js` ; `b27-outil.json` et `llms.txt` mis à jour. Un test compare la copie à la copie maîtresse : 11 tests du pilotage et 20 du moteur passés. Vérifié dans le navigateur : chargement, restauration, note, reprise de l'Eau froide présente, sans erreur dans la console. Travail fait depuis la session de la Calculette Eaux pluviales.
+
 ## 2026-11-29, publication
 - À la demande de Marius : dépôt public `mamalric/calculette-eaux-usees` créé, branches `main` et `dev` poussées, GitHub Pages activé depuis `main` quelques minutes après la création du dépôt (précaution notée dans le journal Eau froide après la suspension du compte du 28/11 : ne pas tout faire d'un seul coup).
 - Ajouté pour la publication : favicons PNG 32, ICO et Apple 180 tirés de `favicon.svg`, image d'aperçu `apercu.jpg` 1200 x 630 au modèle de l'Eau froide (rendues par Edge sans interface puis réduites par Pillow, script resté hors du projet), balises d'aperçu et d'icônes dans `index.html`, `README.md` court, `.nojekyll`, adresse définitive dans `llms.txt`.

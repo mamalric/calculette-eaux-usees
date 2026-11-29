@@ -22,6 +22,12 @@
    "role": "outils, schémas, calcul, résumé et reprise d'un réseau Eau froide"
   },
   {
+   "fichier": "src/pilotage_ia.js",
+   "global": "PILOTAGE_IA",
+   "node": "require('./src/pilotage_ia.js')",
+   "role": "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)"
+  },
+  {
    "fichier": "src/dtu6011p2.js",
    "global": "DTU6011P2",
    "node": "require('./src/dtu6011p2.js')",
