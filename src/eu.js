@@ -742,6 +742,8 @@
 
   const APROPOS = {
     versions: [
+      { v: "v2", date: "2026-12-14", titre: "Boutons en icônes",
+        texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
       { v: "v1", date: "2026-11-29", titre: "Première version",
         texte: "Évacuation des eaux usées et des eaux vannes saisie sur un synoptique par niveaux, repris de la Calculette Eau froide : logements, blocs sanitaires et appareils seuls, raccordements, chutes, collecteurs séparatifs ou unitaires, ventilation primaire et secondaire en option. Débits et diamètres du NF DTU 60.11 P2, contrôles des pentes et des raccordements, fils d'eau, débits par sortie à transmettre au VRD, reprise des appareils d'un réseau Eau froide, note de calcul à la charte B27, synthèse à copier, enregistrement du réseau et pilotage par une IA." }
     ],
