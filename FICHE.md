@@ -5,7 +5,7 @@ type: application
 statut: actif
 pitch: Raccordements, chutes, collecteurs et ventilation des EU et EV selon le NF DTU 60.11 P2, avec note de calcul B27.
 cree: 2026-11-29
-maj: 2026-11-29
+maj: 2026-12-14
 tags: [plomberie, eaux-usees, eaux-vannes, calculette, dtu-60.11]
 stack: HTML + CSS + JS vanilla, une seule page, sans build (comme la Calculette Eau froide)
 lancer: start.bat (double-clic), ou python -m http.server 8768 --bind 127.0.0.1 puis http://localhost:8768/
