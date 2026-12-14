@@ -1,0 +1,12 @@
+/* Règles propres à cet outil, sorties de sa copie de la charte le 2026-12-14. */
+/* Propre à la calculette Eaux usées : appareils sans rendu, pastille EU / EV, parts d'un tronçon, profil du fil d'eau, reprise de l'eau froide */
+.app-picto{display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(180deg,#d5dde3 0%,#bfcad2 62%,#aebbc4 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);color:#20718f}
+.app-inline{display:inline-flex;vertical-align:-4px;margin-right:6px;color:var(--froid)}
+.badge-res{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:1px;background:var(--papier-3);color:var(--encre-2)}
+.badge-res.ev{background:#f1e3d8;color:#7a3d1c}
+:root[data-theme="dark"] .badge-res.ev{background:#4a3226;color:#f0cfb8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge-res.ev{background:#4a3226;color:#f0cfb8}}
+h4.sel-part{margin:14px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--encre-2)}
+h4.sel-part + dl.det{margin-top:6px}
+svg.profil{display:block;margin:0 auto;overflow:visible}
+tr.a-choisir td{background:var(--moyenne-fond, rgba(214,160,40,.14))}
